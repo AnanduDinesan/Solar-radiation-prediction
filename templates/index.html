@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SolarPredict AI - Home</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Shared Dark Theme Variables */
+        :root {
+            --background-dark: #121212;
+            --surface-dark: #1F1F1F;
+            --text-light: #E0E0E0;
+            --primary-orange: #FF8C00; /* Dark Orange */
+            --accent-yellow: #FFD700; /* Gold/Yellow */
+            --shadow-color: rgba(0, 0, 0, 0.7);
+        }
+
+        /* Base & Reset */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background-dark); 
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            flex-grow: 1;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px;
+            background: rgba(31, 31, 31, 0.9);
+            box-shadow: 0 4px 15px var(--shadow-color);
+            border-bottom: 1px solid #333;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--accent-yellow);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo-icon {
+            width: 24px;
+            height: 24px;
+            color: var(--primary-orange);
+        }
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-light);
+            font-weight: 600;
+            padding: 8px 15px;
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: var(--accent-yellow);
+        }
+
+        /* Hero Section (Main Content) */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 100px 20px;
+            min-height: calc(100vh - 70px);
+        }
+        
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, var(--accent-yellow) 0%, var(--primary-orange) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 4px 10px rgba(255, 140, 0, 0.3);
+            animation: fadeInDown 1s ease-out;
+        }
+        .hero-subtitle {
+            font-size: 1.5rem;
+            font-weight: 400;
+            color: #ccc;
+            margin-bottom: 40px;
+            animation: fadeInDown 1.2s ease-out;
+        }
+        
+        /* Prediction Button */
+        .predict-btn {
+            padding: 18px 60px; 
+            background: linear-gradient(135deg, var(--primary-orange) 0%, #FF4500 100%);
+            color: var(--background-dark); 
+            border: none; 
+            border-radius: 50px; 
+            font-size: 20px; 
+            font-weight: 800; 
+            cursor: pointer; 
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255, 140, 0, 0.5); 
+            position: relative; overflow: hidden;
+            text-decoration: none;
+            display: inline-block;
+            animation: fadeInUp 1.4s ease-out;
+        }
+        .predict-btn:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 20px 45px rgba(255, 140, 0, 0.7); 
+        }
+
+        /* About Section (New section) */
+        .about-section {
+            padding: 60px 0;
+            background: var(--surface-dark);
+            border-radius: 15px;
+            margin-bottom: 50px;
+            box-shadow: 0 10px 40px var(--shadow-color);
+            border: 1px solid #333;
+            animation: fadeInUp 1.6s ease-out;
+        }
+        .about-section h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            text-align: center;
+            color: var(--accent-yellow);
+            margin-bottom: 30px;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            padding: 0 30px;
+        }
+        .feature-card {
+            background: #2A2A2A;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            border-top: 4px solid var(--primary-orange);
+            transition: transform 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-top-color: var(--accent-yellow);
+        }
+        .feature-card h3 {
+            font-size: 1.4rem;
+            color: var(--accent-yellow);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .feature-icon {
+            width: 24px;
+            height: 24px;
+            color: var(--primary-orange);
+        }
+        .feature-card p {
+            color: #aaa;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: auto;
+            border-top: 1px solid #333;
+            color: #777;
+            font-size: 0.9rem;
+        }
+        .footer a {
+            color: var(--primary-orange);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        .footer a:hover {
+            color: var(--accent-yellow);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Media Queries */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 3rem; }
+            .hero-subtitle { font-size: 1.2rem; }
+            .predict-btn { padding: 15px 40px; font-size: 18px; }
+            .navbar { padding: 15px 20px; }
+            .logo { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}" class="logo">
+            <svg class="logo-icon" fill="currentColor" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 1v4m0 14v4M4.22 4.22l2.83 2.83m9.9 9.9l2.83 2.83M1 12h4m14 0h4M4.22 19.78l2.83-2.83m9.9-9.9l2.83-2.83"/>
+            </svg>
+            SolarPredict AI
+        </a>
+        <div>
+            <a href="{{ url_for('home') }}" class="nav-link" style="color: var(--accent-yellow);">Home</a>
+            <!-- Links to the prediction page, assumed to be rendered by a future Flask route -->
+            <a href="{{ url_for('prediction_page') }}" class="nav-link">Prediction</a> 
+        </div>
+    </nav>
+
+    <div class="container">
+        <section class="hero">
+            <h1 class="hero-title">Harness the Power of the Sun</h1>
+            <p class="hero-subtitle">Accurate, real-time solar radiation prediction for optimal energy planning.</p>
+            
+            <!-- Link to the prediction page -->
+            <a href="{{ url_for('prediction_page') }}" class="predict-btn">
+                Start Predicting Now
+            </a>
+        </section>
+        
+        <hr style="border-color: #333; margin-bottom: 50px;">
+
+        <section class="about-section">
+            <h2>Why SolarPredict AI?</h2>
+            <div class="feature-grid">
+                
+                <div class="feature-card">
+                    <h3>
+                        <svg class="feature-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        High Accuracy Model
+                    </h3>
+                    <p>Our machine learning model delivers highly precise solar radiation forecasts, crucial for efficient energy operations.</p>
+                </div>
+
+                <div class="feature-card">
+                    <h3>
+                        <svg class="feature-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        24-Hour Timeline
+                    </h3>
+                    <p>Get a detailed, hourly breakdown of predicted solar energy availability to inform real-time resource allocation.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>
+                        <svg class="feature-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-9-3h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        Weather Integration
+                    </h3>
+                    <p>Predictions are coupled with key meteorological inputs like temperature, wind, and precipitation for full context.</p>
+                </div>
+
+            </div>
+        </section>
+    </div>
+
+    <footer class="footer">
+        &copy; 2025 SolarPredict AI. Built for Sustainable Energy.
+    </footer>
+
+</body>
+</html>

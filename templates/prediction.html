@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Radiation Forecast</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Dark Theme Variables */
+        :root {
+            --background-dark: #121212;
+            --surface-dark: #1F1F1F;
+            --text-light: #E0E0E0;
+            --primary-orange: #FF8C00; /* Dark Orange */
+            --accent-yellow: #FFD700; /* Gold/Yellow */
+            --shadow-color: rgba(0, 0, 0, 0.6);
+        }
+
+        /* Base Styling & Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background-dark); 
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding-top: 20px; /* Space below the sticky nav */
+        }
+        
+        /* --- Navigation Bar (Added to match index.html) --- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px;
+            background: rgba(31, 31, 31, 0.95);
+            box-shadow: 0 4px 15px var(--shadow-color);
+            border-bottom: 1px solid #333;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--accent-yellow);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logo-icon {
+            width: 24px;
+            height: 24px;
+            color: var(--primary-orange);
+        }
+        .nav-link {
+            text-decoration: none;
+            color: var(--text-light);
+            font-weight: 600;
+            padding: 8px 15px;
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: var(--accent-yellow);
+        }
+        /* --- End Nav Bar Styles --- */
+
+
+        /* Animations */
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Header */
+        .header { text-align: center; margin-bottom: 40px; animation: fadeInDown 0.8s ease; }
+        .header-icon { display: inline-block; margin-bottom: 20px; position: relative; }
+        .sun-icon { 
+            width: 80px; height: 80px; color: var(--accent-yellow); 
+            filter: drop-shadow(0 0 25px var(--primary-orange)); /* Soft glow */
+            animation: rotate 20s linear infinite; 
+        }
+        .header h1 {
+            font-size: 3rem; font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-yellow) 0%, var(--primary-orange) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+            margin-bottom: 10px; text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+        .header p { color: var(--text-light); font-size: 1.1rem; font-weight: 400; }
+
+        /* Control Panel & Button */
+        .control-panel { 
+            background: var(--surface-dark); 
+            border: 1px solid #333;
+            border-radius: 15px; 
+            padding: 30px; 
+            box-shadow: 0 10px 40px var(--shadow-color); 
+            margin-bottom: 30px; 
+            text-align: center; 
+            animation: fadeInUp 0.8s ease; 
+        }
+        .fetch-btn {
+            padding: 16px 48px; 
+            background: linear-gradient(135deg, var(--primary-orange) 0%, #FF4500 100%); /* Orange to Red-Orange */
+            color: var(--background-dark); /* Dark text on bright button */
+            border: none; border-radius: 50px; font-size: 18px; font-weight: 800; cursor: pointer; transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(255, 140, 0, 0.4); 
+            position: relative; overflow: hidden;
+        }
+        .fetch-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent); transition: left 0.5s; }
+        .fetch-btn:hover::before { left: 100%; }
+        .fetch-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(255, 140, 0, 0.6); }
+        .fetch-btn:active { transform: translateY(-1px); }
+        .fetch-btn:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
+        .loading { display: inline-block; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.3); border-top-color: var(--accent-yellow); border-radius: 50%; animation: spin 0.8s linear infinite; margin-left: 10px; }
+
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; animation: fadeInUp 0.8s ease 0.2s both; }
+        .stat-card {
+            background: var(--surface-dark); border-radius: 15px; padding: 24px; text-align: center;
+            box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.05), 0 5px 15px var(--shadow-color); 
+            transition: all 0.3s ease; border: 1px solid #333;
+        }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.1), 0 15px 40px var(--shadow-color); }
+        .stat-icon { width: 40px; height: 40px; margin: 0 auto 12px; color: var(--primary-orange); }
+        .stat-label { font-size: 0.85rem; color: #999; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .stat-value {
+            font-size: 1.8rem; font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-yellow) 0%, var(--primary-orange) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+
+        /* Chart Section */
+        .chart-section { 
+            background: var(--surface-dark); 
+            border: 1px solid #333;
+            border-radius: 15px; 
+            padding: 30px; 
+            box-shadow: 0 10px 40px var(--shadow-color); 
+            margin-bottom: 30px; 
+            animation: fadeInUp 0.8s ease 0.4s both; 
+        }
+        .chart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+        .chart-title { font-size: 1.5rem; font-weight: 700; color: var(--text-light); display: flex; align-items: center; gap: 12px; }
+        .chart-icon { width: 32px; height: 32px; color: var(--accent-yellow); }
+
+        /* Forecast Cards Grid */
+        .forecast-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; animation: fadeInUp 0.8s ease 0.6s both; }
+        .forecast-card {
+            background: var(--surface-dark); border-radius: 15px; padding: 25px;
+            box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.05), 0 5px 15px var(--shadow-color); 
+            transition: all 0.3s ease; border-left: 5px solid var(--primary-orange);
+        }
+        .forecast-card:hover { transform: translateY(-5px); box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.1), 0 15px 40px var(--shadow-color); border-left-color: var(--accent-yellow); }
+        
+        .forecast-time { font-size: 1.25rem; font-weight: 700; color: var(--text-light); margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid #333; display: flex; align-items: center; }
+        .time-icon { width: 20px; height: 20px; margin-right: 8px; color: var(--accent-yellow); }
+        
+        .forecast-params { display: grid; gap: 12px; margin-bottom: 16px; }
+        .param-row { display: flex; align-items: center; gap: 10px; font-size: 0.875rem; color: #aaa; }
+        .param-icon { width: 20px; height: 20px; color: var(--primary-orange); flex-shrink: 0; }
+        .param-label { font-weight: 500; min-width: 80px; }
+        .param-value { font-weight: 600; color: var(--text-light); }
+        
+        .radiation-result {
+            background: linear-gradient(135deg, var(--accent-yellow) 0%, var(--primary-orange) 100%);
+            color: var(--background-dark); /* Dark text on bright background */
+            padding: 16px; border-radius: 12px; text-align: center; margin-top: 16px;
+            box-shadow: 0 4px 15px rgba(255, 140, 0, 0.5);
+        }
+        .radiation-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; margin-bottom: 4px; font-weight: 600; }
+        .radiation-value { font-size: 2rem; font-weight: 900; }
+
+        /* Empty & Error States */
+        .empty-state { text-align: center; padding: 60px 20px; color: #999; background: var(--surface-dark); border-radius: 15px; box-shadow: 0 10px 30px var(--shadow-color); }
+        .empty-icon { width: 80px; height: 80px; margin: 0 auto 20px; color: #333; }
+        .error-message { background: rgba(255, 0, 0, 0.1); border: 2px solid #FF4500; color: #FFD700; padding: 20px; border-radius: 12px; text-align: center; font-weight: 600; }
+        
+        /* Media Queries remain unchanged */
+        @media (max-width: 768px) {
+            .navbar { padding: 15px 20px; }
+            .header h1 { font-size: 2.2rem; }
+            .stats-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+            .forecast-grid { grid-template-columns: 1fr; }
+            .stat-value { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navigation Bar linking to home -->
+<nav class="navbar">
+    <a href="{{ url_for('home') }}" class="logo">
+        <svg class="logo-icon" fill="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="8"/>
+            <path d="M12 1v4m0 14v4M4.22 4.22l2.83 2.83m9.9 9.9l2.83 2.83M1 12h4m14 0h4M4.22 19.78l2.83-2.83m9.9-9.9l2.83-2.83"/>
+        </svg>
+        SolarPredict AI
+    </a>
+    <div>
+        <a href="{{ url_for('home') }}" class="nav-link" style="color: var(--accent-yellow);">Home</a>
+        <!-- Links to the prediction page, assumed to be rendered by a future Flask route -->
+        <a href="{{ url_for('prediction_page') }}" class="nav-link">Prediction</a> 
+    </div>
+</nav>
+
+<div class="container">
+    <div class="header">
+        <div class="header-icon">
+            <svg class="sun-icon" fill="currentColor" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 1v4m0 14v4M4.22 4.22l2.83 2.83m9.9 9.9l2.83 2.83M1 12h4m14 0h4M4.22 19.78l2.83-2.83m9.9-9.9l2.83-2.83"/>
+            </svg>
+        </div>
+        <h1>Solar Radiation Forecast</h1>
+        <p>24-Hour Prediction powered by Open-Meteo API</p>
+    </div>
+
+    <div class="control-panel">
+        <!-- Button calls the fetchPrediction JS function -->
+        <button class="fetch-btn" onclick="fetchPrediction()" id="fetchBtn">
+            <span id="btnText">Get 24-Hour Forecast</span>
+        </button>
+    </div>
+
+    <div class="stats-grid" id="statsGrid" style="display: none;">
+        <div class="stat-card">
+            <svg class="stat-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+            </svg>
+            <div class="stat-label">Max Radiation</div>
+            <div class="stat-value" id="maxRadiation">--</div>
+        </div>
+        <div class="stat-card">
+            <svg class="stat-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/>
+            </svg>
+            <div class="stat-label">Min Radiation</div>
+            <div class="stat-value" id="minRadiation">--</div>
+        </div>
+        <div class="stat-card">
+            <svg class="stat-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+            <div class="stat-label">Average</div>
+            <div class="stat-value" id="avgRadiation">--</div>
+        </div>
+        <div class="stat-card">
+            <svg class="stat-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <div class="stat-label">Data Points</div>
+            <div class="stat-value" id="dataPoints">--</div>
+        </div>
+    </div>
+
+    <div class="chart-section">
+        <div class="chart-header">
+            <div class="chart-title">
+                <svg class="chart-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
+                </svg>
+                Solar Radiation Timeline
+            </div>
+        </div>
+        <div style="height: 350px;">
+            <canvas id="radiationChart"></canvas>
+        </div>
+    </div>
+
+    <div id="forecastContainer">
+        <div class="empty-state">
+            <svg class="empty-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+            </svg>
+            <h3 style="margin-bottom: 12px; font-size: 1.25rem; color: #FFD700;">No Forecast Data</h3>
+            <p style="color: #999;">Click "Get 24-Hour Forecast" to load predictions</p>
+        </div>
+    </div>
+</div>
+
+<script>
+let chart = null;
+
+function formatDateTime(datetimeStr) {
+    const dateObj = new Date(datetimeStr);
+    return dateObj.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+}
+
+async function fetchPrediction() {
+    const fetchBtn = document.getElementById('fetchBtn');
+    const btnText = document.getElementById('btnText');
+    const forecastContainer = document.getElementById('forecastContainer');
+    const statsGrid = document.getElementById('statsGrid');
+    
+    // Loading state
+    fetchBtn.disabled = true;
+    btnText.innerHTML = 'Loading <span class="loading"></span>';
+    
+    try {
+        // This makes a request to the Flask route @app.route("/predict_future")
+        const response = await fetch("{{ url_for('predict_future') }}"); 
+        const data = await response.json();
+        
+        if (!response.ok || !data || data.length === 0) {
+            const errorMessage = data && data.error ? data.error : "Failed to receive valid data from the server.";
+            throw new Error(errorMessage);
+        }
+        
+        // Prepare data and calculate statistics
+        let labels = [];
+        let radiation_values = [];
+        
+        let maxRad = -Infinity;
+        let minRad = Infinity;
+        let sumRad = 0;
+        
+        data.forEach(item => {
+            const timeLabel = formatDateTime(item.datetime);
+            labels.push(timeLabel);
+            
+            const rad = parseFloat(item.predicted_radiation);
+            radiation_values.push(rad);
+            
+            maxRad = Math.max(maxRad, rad);
+            minRad = Math.min(minRad, rad);
+            sumRad += rad;
+        });
+        
+        const avgRad = sumRad / data.length;
+        
+        // Update statistics
+        document.getElementById('maxRadiation').textContent = maxRad.toFixed(1) + ' W/m²';
+        document.getElementById('minRadiation').textContent = minRad.toFixed(1) + ' W/m²';
+        document.getElementById('avgRadiation').textContent = avgRad.toFixed(1) + ' W/m²';
+        document.getElementById('dataPoints').textContent = data.length;
+        statsGrid.style.display = 'grid';
+        
+        // Update chart
+        updateChart(labels, radiation_values);
+        
+        // Generate forecast cards
+        let html = '<div class="forecast-grid">';
+        
+        data.forEach(item => {
+            const formattedTime = formatDateTime(item.datetime);
+            // Pressure is in kPa from Flask, converting to hPa/mbar for display (1 kPa = 10 hPa)
+            const pressureHPA = parseFloat(item.pressure) * 10; 
+            
+            html += `
+                <div class="forecast-card">
+                    <div class="forecast-time">
+                        <svg class="time-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        ${formattedTime}
+                    </div>
+                    <div class="forecast-params">
+                        <div class="param-row">
+                            <svg class="param-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 21h4V3h-4zM16 9v12h4V9zM4 17h4v4H4z"/></svg>
+                            <span class="param-label">Temp:</span>
+                            <span class="param-value">${item.temperature.toFixed(1)} °C</span>
+                        </div>
+                        <div class="param-row">
+                            <svg class="param-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2v2m0 8v2m-3-1v-2M9 12h2m0 0H9m9 0h2m0 0h-2m-3-3v2m0-2h2m-2 2h-2m-3-3v2m0-2h2m-2 2h-2m-3-3v2m0-2h2m-2 2h-2m-3-3v2m0-2h2m-2 2h-2m0 0v-2m0 2h-2m2 0h2m-2 0v2"/></svg>
+                            <span class="param-label">Pressure:</span>
+                            <span class="param-value">${pressureHPA.toFixed(0)} hPa</span>
+                        </div>
+                        <div class="param-row">
+                            <svg class="param-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                            <span class="param-label">Wind:</span>
+                            <span class="param-value">${item.wind_speed.toFixed(1)} m/s @ ${item.wind_direction.toFixed(0)}°</span>
+                        </div>
+                        <div class="param-row">
+                            <svg class="param-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                            <span class="param-label">Precip:</span>
+                            <span class="param-value">${item.precipitation.toFixed(1)} mm</span>
+                        </div>
+                    </div>
+                    <div class="radiation-result">
+                        <div class="radiation-label">Predicted Solar Radiation</div>
+                        <div class="radiation-value">${parseFloat(item.predicted_radiation).toFixed(1)} W/m²</div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        html += '</div>';
+        forecastContainer.innerHTML = html;
+        
+    } catch (error) {
+        forecastContainer.innerHTML = `
+            <div class="error-message">
+                <svg style="width: 24px; height: 24px; display: inline; vertical-align: middle; margin-right: 8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                Error: ${error.message}. Please ensure your Flask server is running and the \`/predict_future\` endpoint is accessible.
+            </div>
+        `;
+        statsGrid.style.display = 'none';
+        updateChart([], []); 
+    } finally {
+        fetchBtn.disabled = false;
+        btnText.textContent = 'Refresh Forecast';
+    }
+}
+
+function updateChart(labels, radiation_values) {
+    if (chart !== null) {
+        chart.destroy();
+    }
+
+    const ctx = document.getElementById("radiationChart").getContext("2d");
+    
+    // Create gradient using the dark theme colors
+    const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0, 'rgba(255, 140, 0, 0.5)'); // Dark Orange (Primary)
+    gradient.addColorStop(1, 'rgba(255, 215, 0, 0.1)');   // Gold/Yellow (Accent)
+
+    Chart.defaults.color = '#E0E0E0'; // Default text color for chart elements
+    Chart.defaults.font.family = 'Inter';
+
+    chart = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Predicted Solar Radiation (W/m²)",
+                data: radiation_values,
+                borderWidth: 3,
+                borderColor: "#FFD700", // Yellow/Gold line
+                backgroundColor: gradient,
+                tension: 0.4,
+                pointRadius: 5,
+                pointBackgroundColor: "#FFD700",
+                pointBorderColor: "#121212", // Black border for points
+                pointBorderWidth: 2,
+                pointHoverRadius: 7,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: { color: '#E0E0E0', font: { size: 14, weight: '600' } },
+                    padding: 20
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(255, 140, 0, 0.9)', // Orange tooltip
+                    titleColor: '#121212',
+                    bodyColor: '#121212',
+                    padding: 12,
+                    titleFont: { size: 14, weight: '700' },
+                    bodyFont: { size: 13, weight: '600' },
+                    cornerRadius: 8
+                },
+                title: { display: true, text: 'Solar Radiation Timeline', color: '#FFD700' }
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#E0E0E0', autoSkip: true, maxTicksLimit: 12, font: { size: 11 } },
+                    grid: { display: false }
+                },
+                y: {
+                    beginAtZero: true,
+                    title: { display: true, text: "Solar Radiation (W/m²)", color: '#E0E0E0', font: { size: 13, weight: '600' } },
+                    ticks: { color: '#E0E0E0', font: { size: 11 } },
+                    grid: { color: 'rgba(255, 255, 255, 0.1)' } /* Subtle white grid lines */
+                }
+            }
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    updateChart([], []);
+});
+</script>
+
+</body>
+</html>
